@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NoteForge — Glass Notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-0:#080a10;
+    --bg-1:#0d1018;
+    --bg-glow-a: rgba(139,127,255,0.16);
+    --bg-glow-b: rgba(94,234,212,0.10);
+    --glass: rgba(255,255,255,0.055);
+    --glass-strong: rgba(255,255,255,0.09);
+    --glass-border: rgba(255,255,255,0.10);
+    --text-hi:#eef0f6;
+    --text-mid:#b7bcc9;
+    --text-low:#7b8090;
+    --accent:#8b7fff;
+    --accent-2:#5eead4;
+    --warn:#ffb86b;
+    --danger:#ff6b81;
+    --radius:18px;
+    --tag-yellow:#f4d35e;
+    --tag-rose:#ff8fa3;
+    --tag-mint:#7bf1c0;
+    --tag-blue:#7ec8ff;
+    --tag-violet:#c4a7ff;
+    --tag-none: transparent;
+    font-size:15px;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:'Inter',sans-serif;
+    color:var(--text-hi);
+    background:
+      radial-gradient(1200px 700px at 10% -10%, var(--bg-glow-a), transparent 60%),
+      radial-gradient(1000px 600px at 100% 0%, var(--bg-glow-b), transparent 55%),
+      linear-gradient(180deg, var(--bg-0), var(--bg-1) 60%, #0a0c13);
+    background-attachment:fixed;
+    overflow-x:hidden;
+  }
+  ::selection{ background:var(--accent); color:#0a0a10; }
+  ::-webkit-scrollbar{ width:10px; height:10px; }
+  ::-webkit-scrollbar-thumb{ background:rgba(255,255,255,0.12); border-radius:10px; }
+  ::-webkit-scrollbar-thumb:hover{ background:rgba(255,255,255,0.2); }
+
+  a,button,input,textarea{ font-family:inherit; }
+  button{ cursor:pointer; }
+
+  .app{ max-width:1280px; margin:0 auto; padding:28px 28px 90px; }
+
+  /* ---------- HEADER ---------- */
+  header.top{
+    display:flex; align-items:center; gap:18px; flex-wrap:wrap;
+    padding:16px 22px;
+    border-radius:20px;
+    background:var(--glass);
+    border:1px solid var(--glass-border);
+    backdrop-filter:blur(18px) saturate(140%);
+    -webkit-backdrop-filter:blur(18px) saturate(140%);
+    box-shadow:0 8px 30px rgba(0,0,0,0.35);
+  }
+  .brand{ display:flex; align-items:center; gap:10px; margin-right:4px; }
+  .brand .mark{
+    width:34px; height:34px; border-radius:10px;
+    background:linear-gradient(135deg, var(--accent), var(--accent-2));
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Space Grotesk',sans-serif; font-weight:700; color:#0a0a12;
+    box-shadow:0 4px 18px rgba(139,127,255,0.45);
+    flex-shrink:0;
+  }
+  .brand h1{
+    font-family:'Space Grotesk',sans-serif; font-size:19px; margin:0; letter-spacing:0.2px;
+  }
+  .brand span.eyebrow{
+    display:block; font-size:10.5px; letter-spacing:1.6px; text-transform:uppercase;
+    color:var(--text-low); font-family:'JetBrains Mono',monospace; margin-top:1px;
+  }
+
+  .search-wrap{
+    flex:1 1 260px; display:flex; align-items:center; gap:8px;
+    background:rgba(255,255,255,0.04);
+    border:1px solid var(--glass-border);
+    border-radius:12px; padding:9px 14px;
+    min-width:180px;
+  }
+  .search-wrap svg{ flex-shrink:0; opacity:0.6; }
+  .search-wrap input{
+    background:none; border:none; outline:none; color:var(--text-hi); width:100%; font-size:14px;
+  }
+  .search-wrap input::placeholder{ color:var(--text-low); }
+  .kbd{
+    font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--text-low);
+    border:1px solid var(--glass-border); border-radius:5px; padding:1px 6px;
+  }
+
+  .filters{ display:flex; gap:6px; flex-wrap:wrap; }
+  .chip{
+    padding:8px 14px; border-radius:10px; font-size:12.5px; font-weight:500;
+    background:rgba(255,255,255,0.04); border:1px solid var(--glass-border);
+    color:var(--text-mid); transition:all .18s ease; white-space:nowrap;
+    display:flex; align-items:center; gap:6px;
+  }
+  .chip:hover{ background:rgba(255,255,255,0.08); color:var(--text-hi); }
+  .chip.active{
+    background:linear-gradient(135deg, rgba(139,127,255,0.35), rgba(94,234,212,0.2));
+    border-color:rgba(139,127,255,0.5); color:#fff;
+  }
+  .chip .count{
+    font-family:'JetBrains Mono',monospace; font-size:10px; background:rgba(255,255,255,0.12);
+    padding:1px 6px; border-radius:20px;
+  }
+
+  .icon-btn{
+    width:38px; height:38px; border-radius:11px;
+    background:rgba(255,255,255,0.04); border:1px solid var(--glass-border);
+    display:flex; align-items:center; justify-content:center; color:var(--text-mid);
+    transition:all .18s ease;
+  }
+  .icon-btn:hover{ color:#fff; background:rgba(255,255,255,0.09); transform:translateY(-1px); }
+  .icon-btn svg{ width:17px; height:17px; }
+
+  .btn-primary{
+    display:flex; align-items:center; gap:8px;
+    background:linear-gradient(135deg, var(--accent), #6f62ef);
+    color:#fff; border:none; padding:10px 18px; border-radius:12px;
+    font-weight:600; font-size:13.5px; box-shadow:0 6px 20px rgba(139,127,255,0.35);
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .btn-primary:hover{ transform:translateY(-2px); box-shadow:0 10px 26px rgba(139,127,255,0.45); }
+  .btn-primary svg{ width:16px; height:16px; }
+
+  .header-actions{ display:flex; gap:8px; align-items:center; }
+
+  /* ---------- COMPOSER ---------- */
+  .composer-shell{ margin-top:22px; }
+  .composer{
+    background:var(--glass-strong);
+    border:1px solid var(--glass-border);
+    border-radius:var(--radius);
+    padding:18px 20px;
+    backdrop-filter:blur(20px) saturate(150%);
+    -webkit-backdrop-filter:blur(20px) saturate(150%);
+    box-shadow:0 12px 40px rgba(0,0,0,0.35);
+    position:relative;
+    transition:border-color .2s ease;
+  }
+  .composer.expanded{ border-color:rgba(139,127,255,0.4); }
+  .composer input.title{
+    width:100%; background:none; border:none; outline:none; color:var(--text-hi);
+    font-family:'Space Grotesk',sans-serif; font-size:17px; font-weight:600; margin-bottom:8px;
+  }
+  .composer input.title::placeholder{ color:var(--text-low); font-weight:500; }
+  .composer textarea.body{
+    width:100%; min-height:44px; background:none; border:none; outline:none; resize:none;
+    color:var(--text-mid); font-size:14.5px; line-height:1.55; font-family:'Inter',sans-serif;
+  }
+  .composer textarea.body::placeholder{ color:var(--text-low); }
+
+  .checklist-editor{ display:none; flex-direction:column; gap:8px; margin-top:6px; }
+  .checklist-editor.on{ display:flex; }
+  .cl-row{ display:flex; align-items:center; gap:10px; }
+  .cl-row input[type=checkbox]{ accent-color:var(--accent-2); width:16px; height:16px; }
+  .cl-row input[type=text]{
+    flex:1; background:rgba(255,255,255,0.04); border:1px solid var(--glass-border);
+    border-radius:8px; padding:8px 10px; color:var(--text-hi); outline:none; font-size:13.5px;
+  }
+  .cl-row .rm{ opacity:0.5; color:var(--text-low); flex-shrink:0; }
+  .cl-row .rm:hover{ opacity:1; color:var(--danger); }
+  .cl-add{
+    align-self:flex-start; font-size:12.5px; color:var(--accent-2); background:none; border:none;
+    padding:4px 0; display:flex; gap:6px; align-items:center;
+  }
+
+  .composer-footer{
+    display:flex; align-items:center; justify-content:space-between; margin-top:14px;
+    padding-top:14px; border-top:1px solid rgba(255,255,255,0.07);
+    flex-wrap:wrap; gap:10px;
+  }
+  .composer-tools{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+
+  .swatch-row{ display:flex; gap:7px; align-items:center; }
+  .swatch{
+    width:22px; height:22px; border-radius:50%; border:2px solid transparent; cursor:pointer;
+    transition:transform .12s ease;
+  }
+  .swatch:hover{ transform:scale(1.15); }
+  .swatch.active{ border-color:#fff; }
+  .swatch[data-color="none"]{ background:rgba(255,255,255,0.08); border:1px dashed var(--text-low); }
+  .swatch[data-color="yellow"]{ background:var(--tag-yellow); }
+  .swatch[data-color="rose"]{ background:var(--tag-rose); }
+  .swatch[data-color="mint"]{ background:var(--tag-mint); }
+  .swatch[data-color="blue"]{ background:var(--tag-blue); }
+  .swatch[data-color="violet"]{ background:var(--tag-violet); }
+
+  .meta-count{ font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--text-low); }
+
+  .composer-actions{ display:flex; gap:8px; }
+  .btn-ghost{
+    background:rgba(255,255,255,0.05); color:var(--text-mid); border:1px solid var(--glass-border);
+    padding:9px 16px; border-radius:10px; font-size:13px; font-weight:500;
+  }
+  .btn-ghost:hover{ color:#fff; background:rgba(255,255,255,0.09); }
+
+  /* ---------- GRID ---------- */
+  .board{ margin-top:26px; }
+  .section-label{
+    font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:1.5px; text-transform:uppercase;
+    color:var(--text-low); margin:26px 2px 12px; display:flex; align-items:center; gap:10px;
+  }
+  .section-label::after{ content:''; flex:1; height:1px; background:rgba(255,255,255,0.08); }
+
+  .grid{
+    columns: 4 260px; column-gap:16px;
+  }
+  @media (max-width:1100px){ .grid{ columns: 3 240px; } }
+  @media (max-width:760px){ .grid{ columns: 2 200px; } }
+  @media (max-width:520px){ .grid{ columns: 1; } }
+
+  .note{
+    break-inside:avoid; margin-bottom:16px;
+    background:var(--glass);
+    border:1px solid var(--glass-border);
+    border-radius:16px;
+    padding:16px 16px 12px;
+    backdrop-filter:blur(16px) saturate(140%);
+    -webkit-backdrop-filter:blur(16px) saturate(140%);
+    position:relative;
+    transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    cursor:grab;
+  }
+  .note:active{ cursor:grabbing; }
+  .note:hover{
+    transform:translateY(-3px);
+    box-shadow:0 14px 34px rgba(0,0,0,0.4);
+    border-color:rgba(255,255,255,0.18);
+  }
+  .note.dragging{ opacity:0.35; }
+  .note.drag-over{ border-color:var(--accent); box-shadow:0 0 0 2px rgba(139,127,255,0.35) inset; }
+
+  .note::before{
+    content:''; position:absolute; left:0; top:14px; bottom:14px; width:3px; border-radius:3px;
+    background:var(--tag-color, transparent);
+  }
+  .note[data-color="yellow"]{ --tag-color: var(--tag-yellow); }
+  .note[data-color="rose"]{ --tag-color: var(--tag-rose); }
+  .note[data-color="mint"]{ --tag-color: var(--tag-mint); }
+  .note[data-color="blue"]{ --tag-color: var(--tag-blue); }
+  .note[data-color="violet"]{ --tag-color: var(--tag-violet); }
+
+  .note-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+  .note h3{
+    font-family:'Space Grotesk',sans-serif; font-size:15.5px; font-weight:600; margin:0 0 6px;
+    word-break:break-word;
+  }
+  .pin-btn{
+    flex-shrink:0; width:26px; height:26px; border-radius:8px; background:transparent; border:none;
+    color:var(--text-low); display:flex; align-items:center; justify-content:center;
+    transition:all .15s ease;
+  }
+  .pin-btn svg{ width:15px; height:15px; }
+  .pin-btn:hover{ color:var(--warn); background:rgba(255,184,107,0.12); }
+  .note.pinned .pin-btn{ color:var(--warn); }
+  .note.pinned{ border-color:rgba(255,184,107,0.35); }
+
+  .note p.body-text{
+    font-size:13.5px; line-height:1.55; color:var(--text-mid); margin:0 0 10px; white-space:pre-wrap;
+    word-break:break-word;
+  }
+
+  .cl-view{ display:flex; flex-direction:column; gap:6px; margin-bottom:10px; }
+  .cl-view-row{ display:flex; align-items:flex-start; gap:8px; font-size:13.5px; color:var(--text-mid); }
+  .cl-view-row input{ margin-top:2px; accent-color:var(--accent-2); }
+  .cl-view-row.done span{ text-decoration:line-through; color:var(--text-low); }
+
+  .note-footer{
+    display:flex; align-items:center; justify-content:space-between; margin-top:8px;
+    padding-top:10px; border-top:1px solid rgba(255,255,255,0.06);
+  }
+  .note-date{ font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--text-low); }
+  .note-actions{ display:flex; gap:4px; }
+  .note-actions button{
+    width:26px; height:26px; border-radius:7px; background:transparent; border:none; color:var(--text-low);
+    display:flex; align-items:center; justify-content:center; transition:all .15s ease;
+  }
+  .note-actions button svg{ width:14px; height:14px; }
+  .note-actions button:hover{ background:rgba(255,255,255,0.09); color:#fff; }
+  .note-actions button.danger:hover{ color:var(--danger); background:rgba(255,107,129,0.12); }
+  .note-actions button.restore:hover{ color:var(--accent-2); background:rgba(94,234,212,0.12); }
+
+  .empty-state{
+    text-align:center; padding:70px 20px; color:var(--text-low);
+  }
+  .empty-state svg{ opacity:0.35; margin-bottom:14px; }
+  .empty-state h4{ font-family:'Space Grotesk',sans-serif; color:var(--text-mid); font-size:16px; margin:0 0 6px; }
+  .empty-state p{ font-size:13px; margin:0; }
+
+  .toast{
+    position:fixed; bottom:26px; left:50%; transform:translateX(-50%) translateY(20px);
+    background:rgba(20,22,30,0.9); border:1px solid var(--glass-border); backdrop-filter:blur(14px);
+    color:var(--text-hi); padding:12px 20px; border-radius:12px; font-size:13px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.5); opacity:0; pointer-events:none; transition:all .25s ease;
+    display:flex; align-items:center; gap:10px; z-index:200;
+  }
+  .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+  .toast .dot{ width:7px; height:7px; border-radius:50%; background:var(--accent-2); flex-shrink:0; }
+
+  #importFile{ display:none; }
+
+  footer.credit{
+    text-align:center; margin-top:50px; font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--text-low); letter-spacing:0.5px;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <div class="brand">
+      <div class="mark">N</div>
+      <div>
+        <h1>NoteForge</h1>
+        <span class="eyebrow">glass · notes · engine</span>
+      </div>
+    </div>
+
+    <div class="search-wrap">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input id="searchInput" type="text" placeholder="Search notes..." autocomplete="off">
+      <span class="kbd">/</span>
+    </div>
+
+    <div class="filters" id="filterChips">
+      <button class="chip active" data-filter="all">All <span class="count" id="cnt-all">0</span></button>
+      <button class="chip" data-filter="pinned">Pinned <span class="count" id="cnt-pinned">0</span></button>
+      <button class="chip" data-filter="archived">Archived <span class="count" id="cnt-archived">0</span></button>
+      <button class="chip" data-filter="trash">Trash <span class="count" id="cnt-trash">0</span></button>
+    </div>
+
+    <div class="header-actions">
+      <button class="icon-btn" id="exportBtn" title="Export all notes as JSON">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
+      </button>
+      <button class="icon-btn" id="importBtn" title="Import notes from JSON">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21V9"/><path d="M7 14l5-5 5 5"/><path d="M5 3h14"/></svg>
+      </button>
+      <input type="file" id="importFile" accept="application/json">
+    </div>
+  </header>
+
+  <div class="composer-shell">
+    <div class="composer" id="composer">
+      <input type="text" class="title" id="titleInput" placeholder="Title">
+      <textarea class="body" id="bodyInput" placeholder="Take a note... (click to expand)" rows="1"></textarea>
+
+      <div class="checklist-editor" id="checklistEditor"></div>
+      <button class="cl-add" id="addChecklistItem" style="display:none;">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+        Add item
+      </button>
+
+      <div class="composer-footer" id="composerFooter" style="display:none;">
+        <div class="composer-tools">
+          <button class="icon-btn" id="toggleChecklist" title="Toggle checklist mode">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+          </button>
+          <div class="swatch-row" id="composerSwatches">
+            <span class="swatch active" data-color="none"></span>
+            <span class="swatch" data-color="yellow"></span>
+            <span class="swatch" data-color="rose"></span>
+            <span class="swatch" data-color="mint"></span>
+            <span class="swatch" data-color="blue"></span>
+            <span class="swatch" data-color="violet"></span>
+          </div>
+          <span class="meta-count" id="composerCount">0 words · 0 chars</span>
+        </div>
+        <div class="composer-actions">
+          <button class="btn-ghost" id="cancelBtn">Cancel</button>
+          <button class="btn-primary" id="saveBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M20 6L9 17l-5-5"/></svg>
+            Save note
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="board" id="board"></div>
+
+  <footer class="credit">crafted with glass, gradients &amp; localStorage — no backend required</footer>
+</div>
+
+<div class="toast" id="toast"><span class="dot"></span><span id="toastMsg"></span></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- STATE ---------------- */
+  const STORAGE_KEY = "noteforge.notes.v1";
+  let notes = [];
+  let currentFilter = "all";
+  let searchQuery = "";
+  let editingId = null;
+  let composerChecklistMode = false;
+  let composerColor = "none";
+  let composerItems = []; // {text, done}
+  let dragSrcId = null;
+
+  const $ = (sel, ctx=document) => ctx.querySelector(sel);
+  const $$ = (sel, ctx=document) => Array.from(ctx.querySelectorAll(sel));
+
+  /* ---------------- PERSISTENCE ---------------- */
+  function load(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      notes = raw ? JSON.parse(raw) : seedNotes();
+    }catch(e){
+      notes = seedNotes();
+    }
+  }
+  function save(){
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+  }
+  function seedNotes(){
+    const now = Date.now();
+    return [
+      {
+        id: crypto.randomUUID(), title:"Welcome to NoteForge", body:"Drag cards to reorder, pin your favorites, and tag notes with color. Click a note to edit it.",
+        checklist:false, items:[], color:"violet", pinned:true, archived:false, trashed:false, order:0, createdAt: now, updatedAt: now
+      },
+      {
+        id: crypto.randomUUID(), title:"Viva checklist", body:"", checklist:true,
+        items:[ {text:"Explain drag & drop reorder", done:false}, {text:"Show export / import", done:false}, {text:"Show trash & restore", done:true} ],
+        color:"mint", pinned:false, archived:false, trashed:false, order:1, createdAt: now-1000, updatedAt: now-1000
+      },
+      {
+        id: crypto.randomUUID(), title:"Idea", body:"Glassmorphism + dark mode + masonry grid = a UI that doesn't look like a template.",
+        checklist:false, items:[], color:"blue", pinned:false, archived:false, trashed:false, order:2, createdAt: now-2000, updatedAt: now-2000
+      }
+    ];
+  }
+
+  /* ---------------- HELPERS ---------------- */
+  function uuid(){ return crypto.randomUUID ? crypto.randomUUID() : 'id-'+Math.random().toString(36).slice(2); }
+  function timeAgo(ts){
+    const diff = Math.max(0, Date.now()-ts);
+    const m = Math.floor(diff/60000);
+    if(m < 1) return "just now";
+    if(m < 60) return m+"m ago";
+    const h = Math.floor(m/60);
+    if(h < 24) return h+"h ago";
+    const d = Math.floor(h/24);
+    if(d < 7) return d+"d ago";
+    return new Date(ts).toLocaleDateString();
+  }
+  function countWords(str){
+    const trimmed = str.trim();
+    if(!trimmed) return {words:0, chars:0};
+    return { words: trimmed.split(/\s+/).length, chars: trimmed.length };
+  }
+  function showToast(msg){
+    const t = $("#toast");
+    $("#toastMsg").textContent = msg;
+    t.classList.add("show");
+    clearTimeout(t._timer);
+    t._timer = setTimeout(()=> t.classList.remove("show"), 2200);
+  }
+
+  /* ---------------- COMPOSER ---------------- */
+  const titleInput = $("#titleInput");
+  const bodyInput = $("#bodyInput");
+  const composer = $("#composer");
+  const composerFooter = $("#composerFooter");
+  const checklistEditor = $("#checklistEditor");
+  const addChecklistItemBtn = $("#addChecklistItem");
+
+  function expandComposer(){
+    composer.classList.add("expanded");
+    composerFooter.style.display = "flex";
+    bodyInput.rows = 3;
+  }
+  function collapseComposer(){
+    composer.classList.remove("expanded");
+    composerFooter.style.display = "none";
+    bodyInput.rows = 1;
+    titleInput.value = "";
+    bodyInput.value = "";
+    composerChecklistMode = false;
+    composerColor = "none";
+    composerItems = [];
+    editingId = null;
+    renderChecklistEditor();
+    updateComposerSwatches();
+    updateComposerCount();
+    checklistEditor.classList.remove("on");
+    addChecklistItemBtn.style.display = "none";
+    bodyInput.style.display = "block";
+  }
+
+  titleInput.addEventListener("focus", expandComposer);
+  bodyInput.addEventListener("focus", expandComposer);
+  bodyInput.addEventListener("input", ()=>{
+    bodyInput.style.height = "auto";
+    bodyInput.style.height = bodyInput.scrollHeight+"px";
+    updateComposerCount();
+  });
+  titleInput.addEventListener("input", updateComposerCount);
+
+  function updateComposerCount(){
+    let text = bodyInput.value;
+    if(composerChecklistMode){ text = composerItems.map(i=>i.text).join(" "); }
+    const {words, chars} = countWords(text + " " + titleInput.value);
+    $("#composerCount").textContent = `${words} words · ${chars} chars`;
+  }
+
+  $("#cancelBtn").addEventListener("click", collapseComposer);
+
+  $("#toggleChecklist").addEventListener("click", ()=>{
+    composerChecklistMode = !composerChecklistMode;
+    checklistEditor.classList.toggle("on", composerChecklistMode);
+    addChecklistItemBtn.style.display = composerChecklistMode ? "flex" : "none";
+    bodyInput.style.display = composerChecklistMode ? "none" : "block";
+    if(composerChecklistMode && composerItems.length===0){
+      composerItems.push({text:"", done:false});
+    }
+    renderChecklistEditor();
+  });
+
+  addChecklistItemBtn.addEventListener("click", ()=>{
+    composerItems.push({text:"", done:false});
+    renderChecklistEditor();
+  });
+
+  function renderChecklistEditor(){
+    checklistEditor.innerHTML = "";
+    composerItems.forEach((item, idx)=>{
+      const row = document.createElement("div");
+      row.className = "cl-row";
+      row.innerHTML = `
+        <input type="checkbox" ${item.done ? "checked":""} data-idx="${idx}">
+        <input type="text" placeholder="List item" value="${escapeAttr(item.text)}" data-idx="${idx}">
+        <span class="rm" data-idx="${idx}" title="Remove item">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </span>`;
+      checklistEditor.appendChild(row);
+    });
+    $$(".cl-row input[type=checkbox]", checklistEditor).forEach(cb=>{
+      cb.addEventListener("change", e=>{
+        composerItems[+e.target.dataset.idx].done = e.target.checked;
+      });
+    });
+    $$(".cl-row input[type=text]", checklistEditor).forEach(inp=>{
+      inp.addEventListener("input", e=>{
+        composerItems[+e.target.dataset.idx].text = e.target.value;
+        updateComposerCount();
+      });
+    });
+    $$(".cl-row .rm", checklistEditor).forEach(rm=>{
+      rm.addEventListener("click", e=>{
+        const idx = +e.currentTarget.dataset.idx;
+        composerItems.splice(idx,1);
+        renderChecklistEditor();
+        updateComposerCount();
+      });
+    });
+  }
+
+  function escapeAttr(str){
+    return String(str).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+  }
+  function escapeHtml(str){
+    return String(str).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+
+  $("#composerSwatches").addEventListener("click", (e)=>{
+    const sw = e.target.closest(".swatch");
+    if(!sw) return;
+    composerColor = sw.dataset.color;
+    updateComposerSwatches();
+  });
+  function updateComposerSwatches(){
+    $$("#composerSwatches .swatch").forEach(s=>{
+      s.classList.toggle("active", s.dataset.color === composerColor);
+    });
+  }
+
+  $("#saveBtn").addEventListener("click", ()=>{
+    const title = titleInput.value.trim();
+    const body = bodyInput.value.trim();
+    const items = composerItems.filter(i => i.text.trim() !== "");
+
+    if(!title && !body && (!composerChecklistMode || items.length===0)){
+      showToast("Nothing to save yet — write something first.");
+      return;
+    }
+
+    const now = Date.now();
+    if(editingId){
+      const n = notes.find(x=>x.id===editingId);
+      if(n){
+        n.title = title;
+        n.body = composerChecklistMode ? "" : body;
+        n.checklist = composerChecklistMode;
+        n.items = composerChecklistMode ? items : [];
+        n.color = composerColor;
+        n.updatedAt = now;
+      }
+      showToast("Note updated.");
+    } else {
+      const maxOrder = notes.reduce((m,n)=>Math.max(m,n.order||0), 0);
+      notes.unshift({
+        id: uuid(), title, body: composerChecklistMode ? "" : body,
+        checklist: composerChecklistMode, items: composerChecklistMode ? items : [],
+        color: composerColor, pinned:false, archived:false, trashed:false,
+        order: maxOrder+1, createdAt: now, updatedAt: now
+      });
+      showToast("Note saved.");
+    }
+    save();
+    collapseComposer();
+    render();
+  });
+
+  /* ---------------- FILTER CHIPS ---------------- */
+  $("#filterChips").addEventListener("click", (e)=>{
+    const chip = e.target.closest(".chip");
+    if(!chip) return;
+    currentFilter = chip.dataset.filter;
+    $$(".chip").forEach(c=>c.classList.toggle("active", c===chip));
+    render();
+  });
+
+  /* ---------------- SEARCH ---------------- */
+  const searchInput = $("#searchInput");
+  searchInput.addEventListener("input", (e)=>{
+    searchQuery = e.target.value.trim().toLowerCase();
+    render();
+  });
+  document.addEventListener("keydown", (e)=>{
+    if(e.key === "/" && document.activeElement !== searchInput && document.activeElement !== titleInput && document.activeElement !== bodyInput){
+      e.preventDefault();
+      searchInput.focus();
+    }
+    if(e.key === "Escape"){
+      if(document.activeElement === searchInput){ searchInput.blur(); }
+      collapseComposer();
+    }
+  });
+
+  /* ---------------- EXPORT / IMPORT ---------------- */
+  $("#exportBtn").addEventListener("click", ()=>{
+    const blob = new Blob([JSON.stringify(notes, null, 2)], {type:"application/json"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `noteforge-backup-${new Date().toISOString().slice(0,10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast("Backup downloaded.");
+  });
+
+  $("#importBtn").addEventListener("click", ()=> $("#importFile").click());
+  $("#importFile").addEventListener("change", (e)=>{
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev)=>{
+      try{
+        const imported = JSON.parse(ev.target.result);
+        if(!Array.isArray(imported)) throw new Error("bad format");
+        const maxOrder = notes.reduce((m,n)=>Math.max(m,n.order||0), 0);
+        imported.forEach((n, idx)=>{
+          notes.push({
+            id: uuid(), title: n.title||"", body: n.body||"", checklist: !!n.checklist,
+            items: Array.isArray(n.items)? n.items : [], color: n.color||"none",
+            pinned: !!n.pinned, archived: !!n.archived, trashed:false,
+            order: maxOrder+idx+1, createdAt: n.createdAt||Date.now(), updatedAt: Date.now()
+          });
+        });
+        save();
+        render();
+        showToast(`Imported ${imported.length} note(s).`);
+      }catch(err){
+        showToast("Import failed — invalid file.");
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  });
+
+  /* ---------------- NOTE ACTIONS ---------------- */
+  function findNote(id){ return notes.find(n=>n.id===id); }
+
+  function togglePin(id){
+    const n = findNote(id); if(!n) return;
+    n.pinned = !n.pinned;
+    save(); render();
+  }
+  function archiveNote(id){
+    const n = findNote(id); if(!n) return;
+    n.archived = true; n.pinned = false;
+    save(); render();
+    showToast("Note archived.");
+  }
+  function unarchiveNote(id){
+    const n = findNote(id); if(!n) return;
+    n.archived = false;
+    save(); render();
+    showToast("Note restored from archive.");
+  }
+  function trashNote(id){
+    const n = findNote(id); if(!n) return;
+    n.trashed = true; n.pinned = false; n.archived = false;
+    save(); render();
+    showToast("Moved to trash.");
+  }
+  function restoreNote(id){
+    const n = findNote(id); if(!n) return;
+    n.trashed = false;
+    save(); render();
+    showToast("Note restored.");
+  }
+  function deleteForever(id){
+    notes = notes.filter(n=>n.id!==id);
+    save(); render();
+    showToast("Note permanently deleted.");
+  }
+  function setColor(id, color){
+    const n = findNote(id); if(!n) return;
+    n.color = color;
+    save(); render();
+  }
+  function toggleChecklistItem(noteId, idx){
+    const n = findNote(noteId); if(!n) return;
+    n.items[idx].done = !n.items[idx].done;
+    n.updatedAt = Date.now();
+    save(); render();
+  }
+  function startEdit(id){
+    const n = findNote(id); if(!n) return;
+    editingId = id;
+    titleInput.value = n.title;
+    composerColor = n.color || "none";
+    composerChecklistMode = !!n.checklist;
+    composerItems = n.checklist ? n.items.map(i=>({...i})) : [];
+    bodyInput.value = n.checklist ? "" : n.body;
+    expandComposer();
+    checklistEditor.classList.toggle("on", composerChecklistMode);
+    addChecklistItemBtn.style.display = composerChecklistMode ? "flex" : "none";
+    bodyInput.style.display = composerChecklistMode ? "none" : "block";
+    renderChecklistEditor();
+    updateComposerSwatches();
+    updateComposerCount();
+    bodyInput.style.height = "auto";
+    bodyInput.style.height = bodyInput.scrollHeight+"px";
+    titleInput.scrollIntoView({behavior:"smooth", block:"center"});
+    titleInput.focus();
+  }
+
+  /* ---------------- DRAG & DROP ---------------- */
+  function attachDragEvents(card, id){
+    card.draggable = true;
+    card.addEventListener("dragstart", (e)=>{
+      dragSrcId = id;
+      card.classList.add("dragging");
+      e.dataTransfer.effectAllowed = "move";
+    });
+    card.addEventListener("dragend", ()=>{
+      card.classList.remove("dragging");
+      $$(".note").forEach(c=>c.classList.remove("drag-over"));
+    });
+    card.addEventListener("dragover", (e)=>{
+      e.preventDefault();
+      if(id !== dragSrcId) card.classList.add("drag-over");
+    });
+    card.addEventListener("dragleave", ()=>{
+      card.classList.remove("drag-over");
+    });
+    card.addEventListener("drop", (e)=>{
+      e.preventDefault();
+      card.classList.remove("drag-over");
+      if(!dragSrcId || dragSrcId === id) return;
+      reorder(dragSrcId, id);
+    });
+  }
+  function reorder(srcId, targetId){
+    const src = findNote(srcId);
+    const target = findNote(targetId);
+    if(!src || !target) return;
+    const tmp = src.order;
+    src.order = target.order;
+    target.order = tmp;
+    save();
+    render();
+    showToast("Notes reordered.");
+  }
+
+  /* ---------------- RENDER ---------------- */
+  const board = $("#board");
+
+  function getVisibleSet(){
+    let list = notes.filter(n=>{
+      if(currentFilter === "trash") return n.trashed;
+      if(n.trashed) return false;
+      if(currentFilter === "archived") return n.archived;
+      if(n.archived) return false;
+      if(currentFilter === "pinned") return n.pinned;
+      return true;
+    });
+    if(searchQuery){
+      list = list.filter(n=>{
+        const hay = (n.title+" "+n.body+" "+(n.items||[]).map(i=>i.text).join(" ")).toLowerCase();
+        return hay.includes(searchQuery);
+      });
+    }
+    return list;
+  }
+
+  function updateCounts(){
+    $("#cnt-all").textContent = notes.filter(n=>!n.trashed && !n.archived).length;
+    $("#cnt-pinned").textContent = notes.filter(n=>n.pinned && !n.trashed && !n.archived).length;
+    $("#cnt-archived").textContent = notes.filter(n=>n.archived && !n.trashed).length;
+    $("#cnt-trash").textContent = notes.filter(n=>n.trashed).length;
+  }
+
+  function noteCardHTML(n){
+    const wc = n.checklist ? countWords(n.items.map(i=>i.text).join(" ")) : countWords(n.body);
+    let bodyHtml = "";
+    if(n.checklist){
+      const doneCount = n.items.filter(i=>i.done).length;
+      bodyHtml = `<div class="cl-view">` + n.items.map((it, idx)=>`
+        <div class="cl-view-row ${it.done ? 'done':''}">
+          <input type="checkbox" data-note="${n.id}" data-idx="${idx}" ${it.done?'checked':''}>
+          <span>${escapeHtml(it.text)}</span>
+        </div>`).join("") + `</div>
+        <div class="meta-count" style="margin-bottom:8px;">${doneCount}/${n.items.length} done</div>`;
+    } else if(n.body){
+      bodyHtml = `<p class="body-text">${escapeHtml(n.body)}</p>`;
+    }
+
+    const actions = [];
+    if(n.trashed){
+      actions.push(`<button class="restore" data-action="restore" title="Restore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg></button>`);
+      actions.push(`<button class="danger" data-action="delete-forever" title="Delete forever"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg></button>`);
+    } else if(n.archived){
+      actions.push(`<button data-action="unarchive" title="Restore from archive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg></button>`);
+      actions.push(`<button class="danger" data-action="trash" title="Move to trash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg></button>`);
+    } else {
+      actions.push(`<button data-action="edit" title="Edit note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>`);
+      actions.push(`<button data-action="archive" title="Archive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg></button>`);
+      actions.push(`<button class="danger" data-action="trash" title="Move to trash"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg></button>`);
+    }
+
+    const swatches = ["none","yellow","rose","mint","blue","violet"].map(c=>
+      `<span class="swatch ${n.color===c?'active':''}" data-color="${c}" data-action="color" style="width:14px;height:14px;"></span>`
+    ).join("");
+
+    return `
+      <div class="note ${n.pinned?'pinned':''}" data-id="${n.id}" data-color="${n.color}">
+        <div class="note-top">
+          <h3>${escapeHtml(n.title) || "<span style='color:var(--text-low)'>Untitled</span>"}</h3>
+          ${!n.trashed && !n.archived ? `<button class="pin-btn" data-action="pin" title="${n.pinned?'Unpin':'Pin'}">
+            <svg viewBox="0 0 24 24" fill="${n.pinned?'currentColor':'none'}" stroke="currentColor" stroke-width="2"><path d="M12 2l1.5 5.5L19 9l-5 3 1 6-3-3-3 3 1-6-5-3 5.5-1.5z"/></svg>
+          </button>` : ""}
+        </div>
+        ${bodyHtml}
+        <div class="note-footer">
+          <span class="note-date">${timeAgo(n.updatedAt)} · ${wc.words}w</span>
+          <div class="note-actions">${actions.join("")}</div>
+        </div>
+        ${!n.trashed ? `<div class="swatch-row" style="margin-top:8px;">${swatches}</div>` : ""}
+      </div>`;
+  }
+
+  function render(){
+    updateCounts();
+    let list = getVisibleSet();
+
+    board.innerHTML = "";
+
+    if(list.length === 0){
+      board.innerHTML = `
+        <div class="empty-state">
+          <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-4"/><path d="M18.5 2.5a2.12 2.12 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+          <h4>${searchQuery ? "No notes match your search" : "Nothing here yet"}</h4>
+          <p>${currentFilter==='trash' ? "Deleted notes will show up here." : currentFilter==='archived' ? "Archive a note to see it here." : "Start typing above to create your first note."}</p>
+        </div>`;
+      return;
+    }
+
+    // Pinned section only relevant to "all" view
+    if(currentFilter === "all"){
+      const pinned = list.filter(n=>n.pinned).sort((a,b)=>(b.order-a.order));
+      const others = list.filter(n=>!n.pinned).sort((a,b)=>(b.order-a.order));
+      if(pinned.length){
+        const label = document.createElement("div");
+        label.className = "section-label";
+        label.textContent = "Pinned";
+        board.appendChild(label);
+        const g1 = document.createElement("div");
+        g1.className = "grid";
+        g1.innerHTML = pinned.map(noteCardHTML).join("");
+        board.appendChild(g1);
+      }
+      if(others.length){
+        if(pinned.length){
+          const label2 = document.createElement("div");
+          label2.className = "section-label";
+          label2.textContent = "Others";
+          board.appendChild(label2);
+        }
+        const g2 = document.createElement("div");
+        g2.className = "grid";
+        g2.innerHTML = others.map(noteCardHTML).join("");
+        board.appendChild(g2);
+      }
+    } else {
+      const sorted = list.sort((a,b)=>(b.order-a.order));
+      const g = document.createElement("div");
+      g.className = "grid";
+      g.innerHTML = sorted.map(noteCardHTML).join("");
+      board.appendChild(g);
+    }
+
+    // Attach events
+    $$(".note").forEach(card=>{
+      const id = card.dataset.id;
+      attachDragEvents(card, id);
+
+      card.addEventListener("click", (e)=>{
+        const actionEl = e.target.closest("[data-action]");
+        if(!actionEl) return;
+        const action = actionEl.dataset.action;
+        if(action === "pin") togglePin(id);
+        else if(action === "archive") archiveNote(id);
+        else if(action === "unarchive") unarchiveNote(id);
+        else if(action === "trash") trashNote(id);
+        else if(action === "restore") restoreNote(id);
+        else if(action === "delete-forever"){
+          if(confirm("Permanently delete this note? This can't be undone.")) deleteForever(id);
+        }
+        else if(action === "edit") startEdit(id);
+        else if(action === "color") setColor(id, actionEl.dataset.color);
+      });
+
+      $$(".cl-view-row input[type=checkbox]", card).forEach(cb=>{
+        cb.addEventListener("click", (e)=>{
+          e.stopPropagation();
+          toggleChecklistItem(cb.dataset.note, +cb.dataset.idx);
+        });
+      });
+    });
+  }
+
+  /* ---------------- INIT ---------------- */
+  load();
+  render();
+})();
+</script>
+</body>
+</html>
